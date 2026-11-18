@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Một câu hỏi quan trọng</title>
+
+    <style>
+        /* Cai dat chung */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #141e30, #243b55);
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        /* Khung ngoai */
+        .stage {
+            width: 94%;
+            max-width: 1260px;
+            height: min(680px, 90vh);
+            position: relative;
+        }
+
+        /* Khung cau hoi */
+        .container {
+            width: 76%;
+            max-width: 960px;
+            height: 76%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 25px;
+            padding: 65px 35px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        /* Tieu de */
+        #question h1 {
+            font-size: 38px;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        /* Mo ta */
+        #question p {
+            font-size: 16px;
+            color: #b8c5d6;
+        }
+
+        /* Hai nut */
+        #yes, #no {
+            position: absolute;
+            width: 220px;
+            height: 100px;
+            border: none;
+            border-radius: 12px;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Nut CO */
+        #yes {
+            left: 17%;
+            bottom: 55px;
+            background: #38d9a9;
+            color: #102b28;
+            transition: 0.2s ease;
+        }
+
+        #yes:hover {
+            background: #63e6be;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(56,217,169,0.3);
+        }
+
+        /* Nut KHONG */
+        #no {
+            background: #ff6b81;
+            color: white;
+            transition: left 0.08s ease, top 0.08s ease;
+            z-index: 10;
+        }
+
+        #no:hover {
+            background: #ff8787;
+        }
+
+        /* Trang 2 */
+        .success {
+            display: none;
+            width: 90%;
+            max-width: 650px;
+            min-height: 300px;
+            padding: 60px 30px;
+
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+
+            text-align: center;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .success span {
+            font-size: 50px;
+        }
+
+        .success h1 {
+            font-size: 30px;
+            line-height: 1.6;
+            color: #63e6be;
+        }
+
+        /* Nut quay lai */
+        #back {
+            width: 140px;
+            height: 55px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 12px;
+            background: #38d9a9;
+            color: #102b28;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        #back:hover {
+            background: #63e6be;
+            transform: translateY(-4px);
+        }
+
+    
+    </style>
+</head>
+
+<body>
+
+    <!-- Trang 1 -->
+    <div class="stage" id="stage">
+
+        <div class="container" id="question">
+
+            <h1>Tao có đẹp trai không?</h1>
+
+            <p>Hãy suy nghĩ thật kỹ trước khi trả lời...</p>
+
+            <button id="yes" onclick="chooseYes()">CÓ</button>
+
+        </div>
+
+        <button id="no">KHÔNG</button>
+
+    </div>
+
+    <!-- Trang 2 -->
+    <div class="success" id="success">
+
+        <span>😎</span>
+
+        <h1>Bố mày biết rồi không cần khen</h1>
+
+        <button id="back" onclick="goBack()">QUAY LẠI</button>
+
+    </div>
+
+    <script>
+        const noButton = document.getElementById("no");
+        const yesButton = document.getElementById("yes");
+
+        const stage = document.getElementById("stage");
+        const success = document.getElementById("success");
+
+        // Dat nut KHONG cach nut CO
+        function resetNoButton() {
+            const stageRect = stage.getBoundingClientRect();
+            const yesRect = yesButton.getBoundingClientRect();
+
+            const gap = 190;
+
+            let x = yesRect.right - stageRect.left + gap;
+            let y = yesRect.top - stageRect.top;
+
+            // Neu khong du cho ben phai, dat nut KHONG sang ben trai
+            if (x + noButton.offsetWidth > stage.clientWidth - 15) {
+                x = yesRect.left - stageRect.left - noButton.offsetWidth - gap;
+            }
+
+            // Gioi han vi tri trong khung
+            x = Math.max(15, Math.min(x, stage.clientWidth - noButton.offsetWidth - 15));
+            y = Math.max(15, Math.min(y, stage.clientHeight - noButton.offsetHeight - 15));
+
+            noButton.style.left = x + "px";
+            noButton.style.top = y + "px";
+        }
+
+        // Di chuyen nut KHONG
+        noButton.addEventListener("mouseenter", function() {
+            const margin = 15;
+
+            const maxX = stage.clientWidth - noButton.offsetWidth - margin;
+            const maxY = stage.clientHeight - noButton.offsetHeight - margin;
+
+            const randomX = margin + Math.random() * Math.max(0, maxX - margin);
+            const randomY = margin + Math.random() * Math.max(0, maxY - margin);
+
+            noButton.style.left = randomX + "px";
+            noButton.style.top = randomY + "px";
+        });
+
+        // Chuyen sang trang 2
+        function chooseYes() {
+            stage.style.display = "none";
+            success.style.display = "flex";
+        }
+
+        // Quay lai trang 1
+        function goBack() {
+            success.style.display = "none";
+            stage.style.display = "block";
+
+            resetNoButton();
+        }
+
+        // Khoi tao vi tri nut KHONG
+        resetNoButton();
+
+        // Cap nhat khi thay doi kich thuoc man hinh
+        window.addEventListener("resize", function() {
+            if (stage.style.display !== "none") {
+                resetNoButton();
+            }
+        });
+    </script>
+
+</body>
+</html>
